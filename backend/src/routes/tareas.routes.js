@@ -23,7 +23,7 @@ router.get("/resumen", (req, res) => {
 
 router.get("/:id", verDetalleTarea);
 router.get("/:id/editar", mostrarFormularioEditarTarea);
-router.post("/:id/editar", actualizarTarea);
-router.post("/:id/eliminar", eliminarTarea);
+router.post("/:id", actualizarTarea);
+router.post("/:id", eliminarTarea);
 
 export default router;

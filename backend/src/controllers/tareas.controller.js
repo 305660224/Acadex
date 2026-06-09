@@ -1,46 +1,24 @@
 import { tareas } from "../data/tareas.data.js";
  
- import { tareasPage } from "../views/pages/tareas.page.js";
- import { detalleTareaPage } from
- "../views/pages/detalleTarea.page.js";
- import { nuevaTareaPage } from "../views/pages/nuevaTarea.page.js";
- import { editarTareaPage } from
- "../views/pages/editarTarea.page.js";
- import { error404Page } from "../views/pages/error404.page.js";
- 
 export function listarTareas(req, res) {
   const estado = req.query.estado;
-  const mensaje = req.query.mensaje;
-  
   let tareasFiltradas = tareas;
   if (estado) {
-    tareasFiltradas = tareas.filter(tarea => tarea.estado === estado);
+    tareasFiltradas = tareas.filter(t => t.estado === estado);
   }
-  
-  res.send(tareasPage(tareasFiltradas, mensaje));
+  res.json(tareasFiltradas);
 }
  
- export function verDetalleTarea(req, res) {
- 
- const id = Number(req.params.id);
- const tarea = tareas.find(tarea => tarea.id === id);
- 
- 
- 
- if 
- (!tarea) {
- 
- 
- 
- return res.status(404).send(error404Page());
- }
- 
- 
- res.send(detalleTareaPage(tarea));
- }
+export function verDetalleTarea(req, res) {
+  const id = Number(req.params.id);
+  const tarea = tareas.find(t => t.id === id);
+  if (!tarea) {
+    return res.status(404).json({ mensaje: "Tarea no encontrada" });
+  }
+  res.json(tarea);
+}
  
  export function mostrarFormularioNuevaTarea(req, res) {
- 
  res.send(nuevaTareaPage());
  }
  
@@ -53,8 +31,9 @@ export function crearTarea(req, res) {
     prioridad: req.body.prioridad
   };
   tareas.push(nuevaTarea);
-  res.redirect("/tareas?mensaje=creada");
+  res.status(201).json(nuevaTarea);
 }
+
  
  export function mostrarFormularioEditarTarea(req, res) {
  const id = Number(req.params.id);
@@ -68,22 +47,22 @@ export function crearTarea(req, res) {
  
 export function actualizarTarea(req, res) {
   const id = Number(req.params.id);
-  const tarea = tareas.find(tarea => tarea.id === id);
+  const tarea = tareas.find(t => t.id === id);
   if (!tarea) {
-    return res.status(404).send(error404Page());
+    return res.status(404).json({ mensaje: "Tarea no encontrada" });
   }
   tarea.titulo = req.body.titulo;
   tarea.descripcion = req.body.descripcion;
   tarea.estado = req.body.estado;
   tarea.prioridad = req.body.prioridad;
-  res.redirect("/tareas?mensaje=actualizada");
+  res.json(tarea);
 }
  
 export function eliminarTarea(req, res) {
   const id = Number(req.params.id);
-  const indice = tareas.findIndex(tarea => tarea.id === id);
+  const indice = tareas.findIndex(t => t.id === id);
   if (indice !== -1) {
     tareas.splice(indice, 1);
   }
-  res.redirect("/tareas?mensaje=eliminada");
+  res.json({ mensaje: "Tarea eliminada" });
 }
